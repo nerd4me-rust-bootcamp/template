@@ -1,0 +1,10 @@
+[template]
+ignore = [
+  "Cargo.lock",
+  "CHANGELOG.md",
+  "assets/",
+]
+exclude = [
+  "cliff.toml",
+  ".github/workflows/build.yml",
+]
