@@ -1,61 +1,64 @@
 fail_fast: false
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.3.0
+    rev: v6.0.0
     hooks:
-      - id: check-byte-order-marker
+      - id: fix-byte-order-marker
       - id: check-case-conflict
       - id: check-merge-conflict
       - id: check-symlinks
       - id: check-yaml
+      - id: check-toml
       - id: end-of-file-fixer
       - id: mixed-line-ending
       - id: trailing-whitespace
-  - repo: https://github.com/psf/black
-    rev: 22.10.0
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
     hooks:
-      - id: black
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
   - repo: local
     hooks:
       - id: cargo-fmt
         name: cargo fmt
         description: Format files with rustfmt.
-        entry: bash -c 'cargo fmt -- --check'
-        language: rust
+        entry: cargo fmt --all -- --check
+        language: system
         files: \.rs$
-        args: []
+        pass_filenames: false
       - id: cargo-deny
         name: cargo deny check
         description: Check cargo dependencies
-        entry: bash -c 'cargo deny check -d'
-        language: rust
-        files: \.rs$
-        args: []
+        entry: cargo deny --offline check -A license-not-encountered
+        language: system
+        files: (\.rs$|Cargo\.(toml|lock)$|deny\.toml$)
+        pass_filenames: false
       - id: typos
         name: typos
         description: check typo
-        entry: bash -c 'typos'
-        language: rust
-        files: \.*$
+        entry: typos
+        language: system
+        types: [text]
         pass_filenames: false
       - id: cargo-check
         name: cargo check
         description: Check the package for errors.
-        entry: bash -c 'cargo check --all'
-        language: rust
-        files: \.rs$
+        entry: cargo check --workspace
+        language: system
+        files: (\.rs$|Cargo\.(toml|lock)$)
         pass_filenames: false
       - id: cargo-clippy
         name: cargo clippy
         description: Lint rust sources
-        entry: bash -c 'cargo clippy --all-targets --all-features --tests --benches -- -D warnings'
-        language: rust
-        files: \.rs$
+        entry: cargo clippy --all-targets --all-features -- -D warnings
+        language: system
+        files: (\.rs$|Cargo\.(toml|lock)$)
         pass_filenames: false
       - id: cargo-test
         name: cargo test
         description: unit test for the project
-        entry: bash -c 'cargo nextest run --all-features'
-        language: rust
-        files: \.rs$
+        entry: cargo nextest run --all-features --no-tests=warn
+        language: system
+        files: (\.rs$|Cargo\.(toml|lock)$)
         pass_filenames: false
